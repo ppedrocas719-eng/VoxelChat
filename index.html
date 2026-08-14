@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discord Clone</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            height: 100vh;
+            background-color: #313338;
+            color: #dbdee1;
+        }
+
+        /* Barra de Servidores (Esquerda) */
+        .servers-sidebar {
+            width: 72px;
+            background-color: #1e1f22;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 12px;
+            gap: 8px;
+        }
+
+        .server-icon {
+            width: 48px;
+            height: 48px;
+            background-color: #2b2d31;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .server-icon:hover, .server-icon.active {
+            border-radius: 16px;
+            background-color: #5865f2;
+        }
+
+        /* Barra de Canais (Meio) */
+        .channels-sidebar {
+            width: 240px;
+            background-color: #2b2d31;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .server-header {
+            height: 48px;
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            font-weight: bold;
+            color: #fff;
+            border-bottom: 2px solid #1f2023;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .channels-list {
+            padding: 16px 8px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .channel-item {
+            padding: 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            color: #949ba4;
+            font-size: 14px;
+            margin-bottom: 2px;
+        }
+
+        .channel-item:hover, .channel-item.active {
+            background-color: #35373c;
+            color: #dbdee1;
+        }
+
+        /* Área Principal de Chat (Direita) */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: #313338;
+        }
+
+        .chat-header {
+            height: 48px;
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            font-weight: bold;
+            color: #fff;
+            border-bottom: 1px solid #1f2023;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .messages-container {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message .user-name {
+            font-weight: bold;
+            color: #fff;
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+
+        .message .user-name span {
+            font-weight: normal;
+            font-size: 12px;
+            color: #949ba4;
+            margin-left: 8px;
+        }
+
+        .message .text {
+            color: #dbdee1;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        /* Caixa de Envio de Mensagem */
+        .chat-input-container {
+            padding: 0 16px 24px 16px;
+        }
+
+        .chat-input-wrapper {
+            background-color: #383a40;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+        }
+
+        .chat-input-wrapper input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #dbdee1;
+            height: 44px;
+            font-size: 14px;
+        }
+
+        .chat-input-wrapper input::placeholder {
+            color: #87899c;
+        }
+
+        .send-btn {
+            background-color: #5865f2;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .send-btn:hover {
+            background-color: #4752c4;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="servers-sidebar">
+        <div class="server-icon active">DC</div>
+        <div class="server-icon">🚀</div>
+    </div>
+
+    <div class="channels-sidebar">
+        <div class="server-header">Meu Servidor</div>
+        <div class="channels-list">
+            <div style="font-size: 12px; font-weight: bold; color: #949ba4; margin-bottom: 8px; text-transform: uppercase;">Canais de Texto</div>
+            <div class="channel-item active"># geral</div>
+            <div class="channel-item"># roblox-e-jogos</div>
+            <div class="channel-item"># memes</div>
+        </div>
+    </div>
+
+    <div class="chat-area">
+        <div class="chat-header"># geral</div>
+        
+        <div class="messages-container" id="messagesContainer">
+            </div>
+
+        <div class="chat-input-container">
+            <div class="chat-input-wrapper">
+                <input type="text" id="messageInput" placeholder="Conversar em #geral...">
+                <button class="send-btn" id="sendBtn">Enviar</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        // CONFIGURAÇÃO DO FIREBASE (Substitui pelos dados da tua consola Firebase)
+        const firebaseConfig = {
+            apiKey: "SUA_API_KEY",
+            authDomain: "SEU_AUTH_DOMAIN",
+            projectId: "SEU_PROJECT_ID",
+            storageBucket: "SEU_STORAGE_BUCKET",
+            messagingSenderId: "SEU_MESSAGING_SENDER_ID",
+            appId: "SEU_APP_ID"
+        };
+
+        // Inicializar Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const messagesContainer = document.getElementById('messagesContainer');
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+
+        // Gerar um nome de utilizador aleatório simples para cada sessão
+        const username = "Utilizador_" + Math.floor(Math.random() * 1000);
+
+        // Função para enviar mensagem
+        async function sendMessage() {
+            const text = messageInput.value.trim();
+            if (text === "") return;
+
+            try {
+                await addDoc(collection(db, "messages"), {
+                    username: username,
+                    text: text,
+                    createdAt: serverTimestamp()
+                });
+                messageInput.value = "";
+            } catch (e) {
+                console.error("Erro ao enviar mensagem: ", e);
+            }
+        }
+
+        sendBtn.addEventListener('click', sendMessage);
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        // Escutar mensagens em tempo real do Firestore
+        const q = query(collection(db, "messages"), orderBy("createdAt", "asc"));
+        
+        onSnapshot(q, (snapshot) => {
+            messagesContainer.innerHTML = "";
+            snapshot.forEach((doc) => {
+                const data = doc.data();
+                
+                // Formatar hora se existir
+                let timeStr = "Agora mesmo";
+                if (data.createdAt) {
+                    const date = data.createdAt.toDate();
+                    timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                }
+
+                const msgDiv = document.createElement('div');
+                msgDiv.className = 'message';
+                msgDiv.innerHTML = `
+                    <div class="user-name">${data.username} <span>${timeStr}</span></div>
+                    <div class="text">${escapeHtml(data.text)}</div>
+                `;
+                messagesContainer.appendChild(msgDiv);
+            });
+            // Rolar para a última mensagem automaticamente
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        });
+
+        // Segurança básica contra injeção de HTML
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+        }
+    </script>
+</body>
+</html>
