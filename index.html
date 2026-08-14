@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Discord Clone</title>
+    <title>Discord Clone - VoxelChat</title>
     <style>
         * {
             margin: 0;
@@ -191,7 +191,7 @@
     </div>
 
     <div class="channels-sidebar">
-        <div class="server-header">Meu Servidor</div>
+        <div class="server-header">VoxelChat</div>
         <div class="channels-list">
             <div style="font-size: 12px; font-weight: bold; color: #949ba4; margin-bottom: 8px; text-transform: uppercase;">Canais de Texto</div>
             <div class="channel-item active"># geral</div>
@@ -218,14 +218,15 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-        // CONFIGURAÇÃO DO FIREBASE (Substitui pelos dados da tua consola Firebase)
+        // As tuas credenciais do Firebase já integradas
         const firebaseConfig = {
-            apiKey: "SUA_API_KEY",
-            authDomain: "SEU_AUTH_DOMAIN",
-            projectId: "SEU_PROJECT_ID",
-            storageBucket: "SEU_STORAGE_BUCKET",
-            messagingSenderId: "SEU_MESSAGING_SENDER_ID",
-            appId: "SEU_APP_ID"
+            apiKey: "AIzaSyCt7fbdHVSlJ0ydJXPrk71BOPBtmg_7X-Q",
+            authDomain: "voxelchat-d2491.firebaseapp.com",
+            projectId: "voxelchat-d2491",
+            storageBucket: "voxelchat-d2491.firebasestorage.app",
+            messagingSenderId: "776150075392",
+            appId: "1:776150075392:web:9529505a8bdd5209a4f0e5",
+            measurementId: "G-BWCLJCCYXF"
         };
 
         // Inicializar Firebase
@@ -269,7 +270,6 @@
             snapshot.forEach((doc) => {
                 const data = doc.data();
                 
-                // Formatar hora se existir
                 let timeStr = "Agora mesmo";
                 if (data.createdAt) {
                     const date = data.createdAt.toDate();
@@ -284,11 +284,9 @@
                 `;
                 messagesContainer.appendChild(msgDiv);
             });
-            // Rolar para a última mensagem automaticamente
             messagesContainer.scrollTop = messagesContainer.scrollHeight;
         });
 
-        // Segurança básica contra injeção de HTML
         function escapeHtml(text) {
             const map = {
                 '&': '&amp;',
